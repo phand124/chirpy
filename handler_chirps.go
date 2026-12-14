@@ -6,34 +6,29 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/phand124/chirpy/internal/database"
 )
 
 // handler to validate max length of "Chirps" and censor for language
-func (cfg *apiConfig) handlerValidateChirp(w http.ResponseWriter, r *http.Request) {
-	type parameters struct {
-		Body string `json:"body"`
-	}
-
-	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
-	err := decoder.Decode(&params)
-	if err != nil {
-		respondWithError(w, 500, "Error decoding parameters:", err)
-		return
-	}
-
-	type returnVal struct {
-		Body string `json:"cleaned_body"`
-	}
-
-	// Length check
-	if len(params.Body) > 140 {
-		respondWithError(w, 400, "Chirp is too long", nil)
-	} else {
-		respondWithJSON(w, 200, returnVal{Body: censorPottyMouth(params.Body)})
-	}
-
-}
+//func (cfg *apiConfig) handlerValidateChirp(w http.ResponseWriter, r *http.Request) {
+//	type parameters struct {
+//		Body string `json:"body"`
+//	}
+//
+//	decoder := json.NewDecoder(r.Body)
+//	params := parameters{}
+//	err := decoder.Decode(&params)
+//	if err != nil {
+//		respondWithError(w, 500, "Error decoding parameters:", err)
+//		return
+//	}
+//
+//	type returnVal struct {
+//		Body string `json:"cleaned_body"`
+//	}
+//
+//
+//}
 
 // filter and censor chirps
 func censorPottyMouth(body string) string {
@@ -67,7 +62,14 @@ func (cfg *apiConfig) handlerChirpCreate(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	chirp, err := cfg.db.CreateChirp(ctx, params.Body)
+	// Length check
+	if len(params.Body) > 140 {
+		respondWithError(w, 400, "Chirp is too long", nil)
+		return
+	}
+	cleanedBody := censorPottyMouth(params.Body)
+
+	chirp, err := cfg.db.CreateChirp(ctx, database.CreateChirpParams{Body: cleanedBody, UserID: params.UserID})
 	if err != nil {
 		respondWithError(w, 500, "Error creating chirp:", err)
 		return
