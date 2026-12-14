@@ -22,7 +22,7 @@ func respondWithJSON(w http.ResponseWriter, code int, payload any) {
 }
 
 // gerneic response with error
-func respoondWithError(w http.ResponseWriter, code int, msg string, err error) {
+func respondWithError(w http.ResponseWriter, code int, msg string, err error) {
 	if err != nil {
 		log.Printf("Error: %s", err)
 	}

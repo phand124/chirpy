@@ -15,13 +15,13 @@ func (cfg *apiConfig) handlerUsersCreate(w http.ResponseWriter, r *http.Request)
 	params := parameters{}
 	err := decoder.Decode(&params)
 	if err != nil {
-		respoondWithError(w, 500, "Error decoding parameters:", err)
+		respondWithError(w, 500, "Error decoding parameters:", err)
 		return
 	}
 
 	user, err := cfg.db.CreateUser(ctx, params.Email)
 	if err != nil {
-		respoondWithError(w, 500, "Error creating user:", err)
+		respondWithError(w, 500, "Error creating user:", err)
 		return
 	}
 

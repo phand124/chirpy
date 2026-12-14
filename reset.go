@@ -10,13 +10,13 @@ import (
 
 func (cfg *apiConfig) handlerReset(w http.ResponseWriter, r *http.Request) {
 	if cfg.platform != "dev" {
-		respoondWithError(w, 403, "Forbidden", nil)
+		respondWithError(w, 403, "Forbidden", nil)
 		return
 	}
 	ctx := r.Context()
 	err := cfg.db.ResetUsers(ctx)
 	if err != nil {
-		respoondWithError(w, 500, "Error resetting users:", err)
+		respondWithError(w, 500, "Error resetting users:", err)
 		return
 	}
 
