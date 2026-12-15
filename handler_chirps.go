@@ -1,10 +1,12 @@
 package main
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"strings"
 
+	"errors"
 	"github.com/google/uuid"
 	"github.com/phand124/chirpy/internal/database"
 )
@@ -71,5 +73,30 @@ func (cfg *apiConfig) handlerGetChirps(w http.ResponseWriter, r *http.Request) {
 	}
 
 	respondWithJSON(w, 200, chirps)
+
+}
+
+func (cfg *apiConfig) handlerGetChirpByID(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	idString := r.PathValue("chirpID")
+
+	chirpID, err := uuid.Parse(idString)
+	if err != nil {
+		respondWithError(w, 400, "Error bad ID format", err)
+		return
+	}
+
+	chirp, err := cfg.db.GetChirpByID(ctx, chirpID)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			respondWithError(w, 404, "Error no chirp with that ID", err)
+			return
+		}
+		respondWithError(w, 500, "Error retrieving chirp", err)
+		return
+	}
+
+	respondWithJSON(w, 200, Chirp(chirp))
 
 }
