@@ -97,6 +97,6 @@ func (cfg *apiConfig) handlerGetChirpByID(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	respondWithJSON(w, 200, Chirp(chirp)
+	respondWithJSON(w, 200, Chirp(chirp))
 
 }
