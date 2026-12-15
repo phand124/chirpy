@@ -1,4 +1,4 @@
-pnackage main
+package main
 
 import (
 	"database/sql"
