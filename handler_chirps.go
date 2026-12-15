@@ -1,4 +1,4 @@
-package main
+pnackage main
 
 import (
 	"database/sql"
@@ -91,10 +91,12 @@ func (cfg *apiConfig) handlerGetChirpByID(w http.ResponseWriter, r *http.Request
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			respondWithError(w, 404, "Error no chirp with that ID", err)
+			return
 		}
 		respondWithError(w, 500, "Error retrieving chirp", err)
+		return
 	}
 
-	respondWithJSON(w, 200, chirp)
+	respondWithJSON(w, 200, Chirp(chirp)
 
 }
