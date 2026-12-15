@@ -9,27 +9,6 @@ import (
 	"github.com/phand124/chirpy/internal/database"
 )
 
-// handler to validate max length of "Chirps" and censor for language
-//func (cfg *apiConfig) handlerValidateChirp(w http.ResponseWriter, r *http.Request) {
-//	type parameters struct {
-//		Body string `json:"body"`
-//	}
-//
-//	decoder := json.NewDecoder(r.Body)
-//	params := parameters{}
-//	err := decoder.Decode(&params)
-//	if err != nil {
-//		respondWithError(w, 500, "Error decoding parameters:", err)
-//		return
-//	}
-//
-//	type returnVal struct {
-//		Body string `json:"cleaned_body"`
-//	}
-//
-//
-//}
-
 // filter and censor chirps
 func censorPottyMouth(body string) string {
 	naughtyList := [3]string{"kerfuffle", "sharbert", "fornax"}
@@ -76,5 +55,21 @@ func (cfg *apiConfig) handlerChirpCreate(w http.ResponseWriter, r *http.Request)
 	}
 
 	respondWithJSON(w, 201, Chirp(chirp))
+
+}
+func (cfg *apiConfig) handlerGetChirps(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	dbChirps, err := cfg.db.GetChirps(ctx)
+	if err != nil {
+		respondWithError(w, 500, "Error retrieving chirps:", err)
+		return
+	}
+	chirps := []Chirp{}
+	for _, dbChirp := range dbChirps {
+		chirps = append(chirps, Chirp(dbChirp))
+	}
+
+	respondWithJSON(w, 200, chirps)
 
 }
