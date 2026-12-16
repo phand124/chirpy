@@ -22,18 +22,15 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	hash, err := auth.HashPassword(params.Password)
+	user, err := cfg.db.GetUserByEmail(ctx, params.Email)
 	if err != nil {
-		respondWithError(w, 500, "Error hashing password:", err)
+		respondWithError(w, 401, "Incorrect email or password", err)
 		return
 	}
 
-	user, err := cfg.db.CreateUser(ctx, database.CreateUserParams{
-		Email:          params.Email,
-		HashedPassword: hash,
-	})
-	if err != nil {
-		respondWithError(w, 500, "Error creating user:", err)
+	match, err := auth.CheckPasswordHash(params.Password, user.HashedPassword)
+	if err != nil || !match {
+		respondWithError(w, 401, "Incorrect email or password", err)
 		return
 	}
 
@@ -43,5 +40,4 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 		UpdatedAt: user.UpdatedAt,
 		Email:     user.Email,
 	})
-
 }
