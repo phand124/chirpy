@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"github.com/phand124/chirpy/internal/auth"
-	"github.com/phand124/chirpy/internal/database"
 	"net/http"
 )
 
@@ -34,7 +33,7 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	respondWithJSON(w, 201, User{
+	respondWithJSON(w, 200, User{
 		ID:        user.ID,
 		CreatedAt: user.CreatedAt,
 		UpdatedAt: user.UpdatedAt,
