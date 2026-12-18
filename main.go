@@ -26,6 +26,7 @@ type apiConfig struct {
 	fileserverHits atomic.Int32
 	db             *database.Queries
 	platform       string
+	jwtSecret      string
 }
 
 // User struct for database.User
@@ -56,9 +57,14 @@ func main() {
 
 	mux := http.NewServeMux()
 	apiCfg := apiConfig{
-		db:       dbQueries,
-		platform: os.Getenv("PLATFORM"),
+		db:        dbQueries,
+		platform:  os.Getenv("PLATFORM"),
+		jwtSecret: os.Getenv("JWT_SECRET"),
 	}
+	if apiCfg.jwtSecret == "" {
+		log.Fatal("JWT_SECRET is missing")
+	}
+	//TODO: Add more env error checking/ catch points for consistency
 
 	// main endpoint
 	mux.Handle("/app/", apiCfg.middlewareMetricsInc(http.StripPrefix("/app", http.FileServer(http.Dir(".")))))

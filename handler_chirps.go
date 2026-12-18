@@ -31,15 +31,19 @@ func censorPottyMouth(body string) string {
 func (cfg *apiConfig) handlerChirpCreate(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	type parameters struct {
-		Body   string    `json:"body"`
-		UserID uuid.UUID `json:"user_id"`
+		Body string `json:"body"`
+	}
+	authUserID, err := cfg.authenticate(r)
+	if err != nil {
+		respondWithError(w, 401, "Error unauthorized", err)
+		return
 	}
 
 	decoder := json.NewDecoder(r.Body)
 	params := parameters{}
-	err := decoder.Decode(&params)
+	err = decoder.Decode(&params)
 	if err != nil {
-		respondWithError(w, 500, "Error decoding parameters:", err)
+		respondWithError(w, 400, "Error decoding parameters:", err)
 		return
 	}
 
@@ -50,7 +54,7 @@ func (cfg *apiConfig) handlerChirpCreate(w http.ResponseWriter, r *http.Request)
 	}
 	cleanedBody := censorPottyMouth(params.Body)
 
-	chirp, err := cfg.db.CreateChirp(ctx, database.CreateChirpParams{Body: cleanedBody, UserID: params.UserID})
+	chirp, err := cfg.db.CreateChirp(ctx, database.CreateChirpParams{Body: cleanedBody, UserID: authUserID})
 	if err != nil {
 		respondWithError(w, 500, "Error creating chirp:", err)
 		return
