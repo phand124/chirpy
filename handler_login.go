@@ -6,19 +6,20 @@ import (
 	"time"
 
 	"github.com/phand124/chirpy/internal/auth"
+	"github.com/phand124/chirpy/internal/database"
 )
 
 func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	type parameters struct {
-		Email            string `json:"email"`
-		Password         string `json:"password"`
-		ExpiresInSeconds *int   `json:"expires_in_seconds"`
+		Email    string `json:"email"`
+		Password string `json:"password"`
 	}
 
 	type loginResponse struct {
 		User
-		Token string `json:"token"`
+		Token        string `json:"token"`
+		RefreshToken string `json:"refresh_token"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -41,18 +42,23 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	//Check for token expiry time and set to maximum/default of 1 hour
 	secs := 3600
-	if params.ExpiresInSeconds != nil {
-		secs = *params.ExpiresInSeconds
-	}
-	if secs <= 0 || secs > 3600 {
-		secs = 3600
-	}
 	d := time.Duration(secs) * time.Second
 	token, err := auth.MakeJWT(user.ID, cfg.jwtSecret, d)
 	if err != nil {
 		respondWithError(w, 500, "Error creating token", err)
+	}
+
+	// Make refresh token and store in database
+	refreshToken := auth.MakeRefreshToken()
+	_, err = cfg.db.CreateRefreshToken(ctx, database.CreateRefreshTokenParams{
+		Token:     refreshToken,
+		UserID:    user.ID,
+		ExpiresAt: time.Now().Add(60 * 24 * time.Hour),
+	})
+	if err != nil {
+		respondWithError(w, 500, "Error saving refresh token", err)
+		return
 	}
 
 	respondWithJSON(w, 200, loginResponse{
@@ -62,6 +68,7 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 			UpdatedAt: user.UpdatedAt,
 			Email:     user.Email,
 		},
-		Token: token,
+		Token:        token,
+		RefreshToken: refreshToken,
 	})
 }

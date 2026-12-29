@@ -1,14 +1,15 @@
 package auth
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
-	"net/http"
-	"strings"
-	"time"
-
 	"github.com/alexedwards/argon2id"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+	"net/http"
+	"strings"
+	"time"
 )
 
 func HashPassword(password string) (string, error) {
@@ -81,5 +82,13 @@ func GetBearerToken(headers http.Header) (string, error) {
 	}
 
 	return token, nil
+
+}
+
+func MakeRefreshToken() string {
+	bytes := make([]byte, 32)
+	rand.Read(bytes)
+	refreshToken := hex.EncodeToString(bytes)
+	return refreshToken
 
 }
